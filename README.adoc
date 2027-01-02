@@ -62,10 +62,14 @@ database interactions needed by the remaining code.
 
 You also have a `book` method that can book multiple people. It loops through the list of
 people and, for each person, inserts that person into the `BOOKINGS` table by using the
-`JdbcTemplate`. This method is tagged with `@Transactional`, meaning that any failure
-causes the entire operation to roll back to its previous state and to re-throw the
-original exception. This means that none of the people are added to `BOOKINGS` if one
-person fails to be added.
+`JdbcTemplate`. The `@Transactional` annotation puts all the inserts in one transaction.
+If an insert violates a database constraint, `JdbcTemplate` throws an unchecked
+exception. When that exception leaves `book`, Spring rolls back all the inserts
+from that call, including those that succeeded before the failure.
+
+By default, Spring rolls back on `RuntimeException` and `Error`. To roll back on a
+checked exception as well, specify a rollback rule such as
+`@Transactional(rollbackFor = IOException.class)`.
 
 You also have a `findAllBookings` method to query the database. Each row fetched from the
 database is converted into a `String`, and all the rows are assembled into a `List`.
